@@ -1,0 +1,3 @@
+C:/ELTE/CellularAutomataSimulation/build/CMakeFiles/CellularAutomataMain.dir
+C:/ELTE/CellularAutomataSimulation/build/CMakeFiles/ALL_BUILD.dir
+C:/ELTE/CellularAutomataSimulation/build/CMakeFiles/ZERO_CHECK.dir
