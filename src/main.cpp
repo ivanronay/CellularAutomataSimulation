@@ -5,33 +5,6 @@
 #include <chrono>
 #include "clglutils.hpp"
 
-std::vector<unsigned char> randomGrid(int w, int h) {
-    std::vector<unsigned char> g(w * h, 0);
-    std::mt19937 rng(1337);
-    std::bernoulli_distribution d(0.2);
-    for (auto& c : g) c = d(rng) ? 255 : 0;
-    return g;
-}
-
-std::vector<unsigned char> verticalStripesGrid(int w, int h, int val) {
-    std::vector<unsigned char> g(w * h, 0);
-    for(int y = 0; y < h; ++y) {
-        for (int x = 0; x < w; ++x) {
-            g[y * w + x] = (x % val == 0) ? 255 : 0;
-        }
-	}
-    return g;
-}
-std::vector<unsigned char> checkersGrid(int w, int h, int val) {
-    std::vector<unsigned char> g(w * h, 0);
-    for (int y = 0; y < h; ++y) {
-        for (int x = 0; x < w; ++x) {
-            g[y * w + x] = ((x+y) % val == 0) ? 255 : 0;
-        }
-    }
-    return g;
-}
-
 const char* VS = "#version 330 core\n"
 "const vec2 pos[4]=vec2[4](vec2(-1,-1),vec2(1,-1),vec2(-1,1),vec2(1,1));\n"
 "const vec2 uv[4] =vec2[4](vec2(0,0),  vec2(1,0),  vec2(0,1), vec2(1,1));\n"
@@ -52,7 +25,7 @@ int main() {
     glfwMakeContextCurrent(win);
     // Load OpenGL function pointers
     gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
-    OpenCLEnv env = initOpenCLShared();
+    OpenCLEnv env = initOpenCLShared(); // call after making context current
 
     // Build shader
     GLuint vs = glCreateShader(GL_VERTEX_SHADER);   glShaderSource(vs, 1, &VS, nullptr); glCompileShader(vs);
@@ -80,9 +53,9 @@ int main() {
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
 
     //auto grid = checkersGrid(W, H, 5);
-    //auto grid = randomGrid(W, H);
+    auto grid = randomGrid(W, H);
     //auto grid = checkersGrid(W, H, 11);
-    auto grid = verticalStripesGrid(W, H,11);
+    //auto grid = verticalStripesGrid(W, H,11);
 
 	size_t localSizeX = 32, localSizeY = 32;
 	size_t globalSizeX = ((W + localSizeX - 1) / localSizeX) * localSizeX;
@@ -125,7 +98,7 @@ int main() {
         glfwSwapBuffers(win);
         glfwPollEvents();
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
 
     glfwTerminate();

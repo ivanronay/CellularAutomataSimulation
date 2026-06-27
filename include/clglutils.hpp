@@ -71,3 +71,30 @@ void buildProgram(cl::Program& program, const std::string& source, const OpenCLE
         throw;
     }
 }
+
+std::vector<unsigned char> randomGrid(int w, int h) {
+    std::vector<unsigned char> g(w * h, 0);
+    std::mt19937 rng(1337);
+    std::bernoulli_distribution d(0.2);
+    for (auto& c : g) c = d(rng) ? 255 : 0;
+    return g;
+}
+
+std::vector<unsigned char> verticalStripesGrid(int w, int h, int val) {
+    std::vector<unsigned char> g(w * h, 0);
+    for (int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            g[y * w + x] = (x % val == 0) ? 255 : 0;
+        }
+    }
+    return g;
+}
+std::vector<unsigned char> checkersGrid(int w, int h, int val) {
+    std::vector<unsigned char> g(w * h, 0);
+    for (int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            g[y * w + x] = ((x + y) % val == 0) ? 255 : 0;
+        }
+    }
+    return g;
+}
