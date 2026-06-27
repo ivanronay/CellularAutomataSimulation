@@ -80,9 +80,9 @@ int main() {
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
 
     //auto grid = checkersGrid(W, H, 5);
-    auto grid = randomGrid(W, H);
+    //auto grid = randomGrid(W, H);
     //auto grid = checkersGrid(W, H, 11);
-    //auto grid = verticalStripesGrid(W, H,11);
+    auto grid = verticalStripesGrid(W, H,11);
 
 	size_t localSizeX = 32, localSizeY = 32;
 	size_t globalSizeX = ((W + localSizeX - 1) / localSizeX) * localSizeX;
@@ -105,7 +105,7 @@ int main() {
         env.queue.enqueueAcquireGLObjects(&glObjects);
 
         update(cl::EnqueueArgs(env.queue,cl::NullRange, global, local),A, B, cl::Local(scratchSize), W, H);
-        render(cl::EnqueueArgs(env.queue, cl::NullRange, global), B, sharedTex, W, H);
+        render(cl::EnqueueArgs(env.queue, global), B, sharedTex, W, H);
 
         env.queue.enqueueReleaseGLObjects(&glObjects);
         env.queue.finish();
