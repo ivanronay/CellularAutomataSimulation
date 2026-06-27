@@ -1,7 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"C:/ELTE/CellularAutomataSimulation/build/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

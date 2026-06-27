@@ -13,6 +13,25 @@ std::vector<unsigned char> randomGrid(int w, int h) {
     return g;
 }
 
+std::vector<unsigned char> verticalStripesGrid(int w, int h, int val) {
+    std::vector<unsigned char> g(w * h, 0);
+    for(int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            g[y * w + x] = (x % val == 0) ? 255 : 0;
+        }
+	}
+    return g;
+}
+std::vector<unsigned char> checkersGrid(int w, int h, int val) {
+    std::vector<unsigned char> g(w * h, 0);
+    for (int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            g[y * w + x] = ((x+y) % val == 0) ? 255 : 0;
+        }
+    }
+    return g;
+}
+
 const char* VS = "#version 330 core\n"
 "const vec2 pos[4]=vec2[4](vec2(-1,-1),vec2(1,-1),vec2(-1,1),vec2(1,1));\n"
 "const vec2 uv[4] =vec2[4](vec2(0,0),  vec2(1,0),  vec2(0,1), vec2(1,1));\n"
@@ -50,7 +69,9 @@ int main() {
     cl::Program program;
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
 
-    auto grid = randomGrid(W, H);
+    //auto grid = checkersGrid(W, H,11);
+    //auto grid = verticalStripesGrid(W, H,11);
+    auto grid = verticalStripesGrid(W, H,3);
 
 	size_t localSizeX = 32, localSizeY = 32;
 	size_t globalSizeX = ((W + localSizeX - 1) / localSizeX) * localSizeX;
