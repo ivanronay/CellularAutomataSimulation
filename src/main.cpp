@@ -72,7 +72,8 @@ int main() {
     cl::Program program;
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
 
-    auto grid = checkersGrid(W, H, 5);
+    //auto grid = checkersGrid(W, H, 5);
+    auto grid = randomGrid(W, H);
     //auto grid = checkersGrid(W, H, 11);
     //auto grid = verticalStripesGrid(W, H,11);
 
