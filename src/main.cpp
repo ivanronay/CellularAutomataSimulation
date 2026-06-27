@@ -1,11 +1,9 @@
-#include <glad/glad.h>
-#include <GLFW/glfw3.h>
 #include <iostream>
 #include <vector>
 #include <random>
 #include <thread>
 #include <chrono>
-#include "clutils.hpp"
+#include "clglutils.hpp"
 
 std::vector<unsigned char> randomGrid(int w, int h) {
     std::vector<unsigned char> g(w * h, 0);
@@ -52,6 +50,8 @@ int main() {
     glfwInit();
     GLFWwindow* win = glfwCreateWindow(W * SCALE, H * SCALE, "Game of Life", nullptr, nullptr);
     glfwMakeContextCurrent(win);
+    OpenCLEnv env = initOpenCLShared();
+    // Load OpenGL function pointers
     gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
 
     // Build shader
@@ -68,7 +68,6 @@ int main() {
     glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, W, H, 0, GL_RED, GL_UNSIGNED_BYTE, nullptr);
     GLuint vao; glGenVertexArrays(1, &vao);
 
-    OpenCLEnv env = initOpenCL();
     cl::Program program;
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
 

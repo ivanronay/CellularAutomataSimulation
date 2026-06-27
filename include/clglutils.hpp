@@ -1,7 +1,12 @@
 #define __CL_ENABLE_EXCEPTIONS
 
+#define GLFW_EXPOSE_NATIVE_WIN32
+#define GLFW_EXPOSE_NATIVE_WGL
 #include <fstream>
 #include <CL/opencl.hpp>
+#include <glad/glad.h>
+#include <GLFW/glfw3.h>
+#include <GLFW/glfw3native.h>
 
 struct OpenCLEnv {
     cl::Platform platform;
@@ -10,7 +15,7 @@ struct OpenCLEnv {
     cl::CommandQueue queue;
 };
 
-OpenCLEnv initOpenCL() {
+OpenCLEnv initOpenCLShared() {
     OpenCLEnv env;
 
     // Getplatforms
@@ -25,8 +30,22 @@ OpenCLEnv initOpenCL() {
     if (devices.empty()) throw std::runtime_error("No GPU found");
     env.device = devices.front();
 
+    HGLRC glContext = wglGetCurrentContext();
+    HDC   glDC = wglGetCurrentDC();
+
+    cl_context_properties props[] = {
+            CL_GL_CONTEXT_KHR,   reinterpret_cast<cl_context_properties>(glContext),
+            CL_WGL_HDC_KHR,      reinterpret_cast<cl_context_properties>(glDC),
+            CL_CONTEXT_PLATFORM, reinterpret_cast<cl_context_properties>(env.platform()),
+            0
+    };
+
+    if (!glContext || !glDC) {
+        throw std::runtime_error("No current WGL context");
+    }
+
     // Context and Queue
-    env.context = cl::Context(env.device);
+    env.context = cl::Context(env.device, props);
     env.queue = cl::CommandQueue(env.context, env.device);
 
     std::cout << "OpenCL Initialized:" << std::endl

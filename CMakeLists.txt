@@ -11,7 +11,7 @@ find_package(glad CONFIG REQUIRED)
 find_package(OpenGL REQUIRED)
 
 add_executable(CellularAutomataMain
-  include/clutils.hpp
+  include/clglutils.hpp
   src/main.cpp
   kernels/main.cl
 )
