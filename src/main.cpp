@@ -1,7 +1,8 @@
+#include <glad/glad.h>
+#include <GLFW/glfw3.h>
 #include <iostream>
 #include <vector>
 #include <random>
-#include <opencv2/highgui.hpp>
 #include "clutils.hpp"
 
 std::vector<uchar> randomGrid(int w, int h) {
@@ -14,6 +15,11 @@ std::vector<uchar> randomGrid(int w, int h) {
 
 int main() {
     const int W = 800, H = 800;
+
+    glfwInit();
+    GLFWwindow* win = glfwCreateWindow(W, H, "Game of Life", nullptr, nullptr);
+    glfwMakeContextCurrent(win);
+
     OpenCLEnv env = initOpenCL();
     cl::Program program;
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
@@ -23,18 +29,18 @@ int main() {
     cl::Buffer B(env.context, CL_MEM_READ_WRITE, W * H);
     cl::Kernel kernel(program, "game_of_life_update");
 
-    cv::Mat frame(H, W, CV_8UC1);
-    bool paused = false;
+    std::vector<uchar> frame(W * H);
+    bool useA = true;
 
-    while (true) {
-        if (!paused) {
-            // logic
-        }
-        cv::imshow("Game of Life", frame);
-        int key = cv::waitKey(1) & 0xFF;
-        if (key == 27 || key == 'q') break;
-        if (key == ' ') paused = !paused;
-        if (key == 'r') { grid = randomGrid(W, H); env.queue.enqueueWriteBuffer(useA ? A : B, CL_TRUE, 0, W * H, grid.data()); }
+    while (!glfwWindowShouldClose(win)) {
+        runProgram(kernel, useA ? A : B, useA ? B : A, W, H, env);
+        useA = !useA;
+        env.queue.enqueueReadBuffer(useA ? A : B, CL_TRUE, 0, W * H, frame.data());
+        glDrawPixels(W, H, GL_LUMINANCE, GL_UNSIGNED_BYTE, frame.data());
+        glfwSwapBuffers(win);
+        glfwPollEvents();
     }
+
+    glfwTerminate();
     return 0;
 }
