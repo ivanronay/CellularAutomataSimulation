@@ -45,8 +45,8 @@ const char* FS = "#version 330 core\n"
 "void main(){float v=texture(tex,UV).r; col=vec4(v,v,v,1);}\n";
 
 int main() {
-    const int W = 201, H = 151;
-	const int SCALE = 4;
+    const int W = 200, H = 150;
+	const int SCALE = 10;
 	size_t size = W * H * sizeof(unsigned char);
 
     glfwInit();
@@ -72,10 +72,9 @@ int main() {
     cl::Program program;
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
 
-    auto grid = checkersGrid(W, H, 17);
+    auto grid = checkersGrid(W, H, 5);
     //auto grid = checkersGrid(W, H, 11);
     //auto grid = verticalStripesGrid(W, H,11);
-    //auto grid = verticalStripesGrid(W, H, 3);
 
 	size_t localSizeX = 32, localSizeY = 32;
 	size_t globalSizeX = ((W + localSizeX - 1) / localSizeX) * localSizeX;
@@ -94,6 +93,7 @@ int main() {
         kernel(cl::EnqueueArgs(env.queue,cl::NullRange, global, local),A, B, cl::Local(scratchSize), W, H);
         env.queue.enqueueReadBuffer(B, CL_TRUE, 0, size, frame.data());
         std::swap(A, B);
+        glClear(GL_COLOR_BUFFER_BIT);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, W, H, GL_RED, GL_UNSIGNED_BYTE, frame.data());
         glUseProgram(prog);
         glBindVertexArray(vao);
