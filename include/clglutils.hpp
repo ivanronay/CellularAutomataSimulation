@@ -2,8 +2,7 @@
 
 #define GLFW_EXPOSE_NATIVE_WIN32
 #define GLFW_EXPOSE_NATIVE_WGL
-#include <fstream>
-#include <CL/opencl.hpp>
+#include "clutils.hpp"
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <GLFW/glfw3native.h>
@@ -55,12 +54,6 @@ OpenCLEnv initOpenCLShared() {
     return env;
 }
 
-inline std::string loadKernelSource(const std::string& path) {
-    std::ifstream file(path);
-    if (!file.is_open())
-        throw std::runtime_error("Cannot open kernel file: " + path);
-    return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
-}
 
 void buildProgram(cl::Program& program, const std::string& source, const OpenCLEnv& env) {
     program = cl::Program(env.context, source);
