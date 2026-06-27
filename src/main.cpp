@@ -43,11 +43,12 @@ const char* FS = "#version 330 core\n"
 "void main(){float v=texture(tex,UV).r; col=vec4(v,v,v,1);}\n";
 
 int main() {
-    const int W = 1000, H = 1000;
+    const int W = 201, H = 151;
+	const int SCALE = 4;
 	size_t size = W * H * sizeof(unsigned char);
 
     glfwInit();
-    GLFWwindow* win = glfwCreateWindow(W, H, "Game of Life", nullptr, nullptr);
+    GLFWwindow* win = glfwCreateWindow(W * SCALE, H * SCALE, "Game of Life", nullptr, nullptr);
     glfwMakeContextCurrent(win);
     gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
 
@@ -69,9 +70,10 @@ int main() {
     cl::Program program;
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
 
-    //auto grid = checkersGrid(W, H,11);
+    auto grid = checkersGrid(W, H, 17);
+    //auto grid = checkersGrid(W, H, 11);
     //auto grid = verticalStripesGrid(W, H,11);
-    auto grid = verticalStripesGrid(W, H,3);
+    //auto grid = verticalStripesGrid(W, H, 3);
 
 	size_t localSizeX = 32, localSizeY = 32;
 	size_t globalSizeX = ((W + localSizeX - 1) / localSizeX) * localSizeX;
