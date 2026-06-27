@@ -3,6 +3,8 @@
 #include <iostream>
 #include <vector>
 #include <random>
+#include <thread>
+#include <chrono>
 #include "clutils.hpp"
 
 std::vector<unsigned char> randomGrid(int w, int h) {
@@ -99,6 +101,8 @@ int main() {
 
         glfwSwapBuffers(win);
         glfwPollEvents();
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
     }
 
     glfwTerminate();
