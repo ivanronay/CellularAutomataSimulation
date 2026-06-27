@@ -1,5 +1,6 @@
 #define __CL_ENABLE_EXCEPTIONS
 
+#include <fstream>
 #include <CL/opencl.hpp>
 
 struct OpenCLEnv {
@@ -50,16 +51,4 @@ void buildProgram(cl::Program& program, const std::string& source, const OpenCLE
         std::cerr << "Error building: " << program.getBuildInfo<CL_PROGRAM_BUILD_LOG>(env.device) << std::endl;
         throw;
     }
-}
-
-void runProgram(cl::Program& program, const std::string& function_name, OpenCLEnv& env, unsigned char* data, int width, int height, int channels) {
-    
-	size_t size = width * height * channels;
-    cl::Buffer input(env.context, CL_MEM_READ_ONLY | CL_MEM_COPY_HOST_PTR, size, data);
-    cl::Buffer output(env.context, CL_MEM_WRITE_ONLY, size);
-
-    cl::KernelFunctor<cl::Buffer, cl::Buffer> kernel(program, function_name);
-
-    kernel(cl::EnqueueArgs(env.queue, cl::NDRange(size)),input, output);
-	// enqueue the kernel and wait for it to finish
 }
