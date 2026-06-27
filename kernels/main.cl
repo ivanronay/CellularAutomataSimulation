@@ -92,3 +92,19 @@ __kernel void game_of_life_update(
 
     output[y * width + x] = next_state;
 }
+
+__kernel void render_texture(
+    __global const uchar* input,
+    __write_only image2d_t texture,
+    int width,
+    int height
+){
+    int x = get_global_id(0);
+    int y = get_global_id(1);
+
+
+    if(x >= width || y >= height) return;
+
+    float val = input[y*width+x] ? 1.0f : 0.0f;
+    write_imagef(texture, (int2)(x, y), (float4)(val, 0.0f, 0.0f, 1.0f));
+}

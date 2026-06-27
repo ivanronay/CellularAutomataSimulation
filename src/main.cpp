@@ -50,9 +50,9 @@ int main() {
     glfwInit();
     GLFWwindow* win = glfwCreateWindow(W * SCALE, H * SCALE, "Game of Life", nullptr, nullptr);
     glfwMakeContextCurrent(win);
-    OpenCLEnv env = initOpenCLShared();
     // Load OpenGL function pointers
     gladLoadGLLoader((GLADloadproc)glfwGetProcAddress);
+    OpenCLEnv env = initOpenCLShared();
 
     // Build shader
     GLuint vs = glCreateShader(GL_VERTEX_SHADER);   glShaderSource(vs, 1, &VS, nullptr); glCompileShader(vs);
@@ -67,6 +67,14 @@ int main() {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, W, H, 0, GL_RED, GL_UNSIGNED_BYTE, nullptr);
     GLuint vao; glGenVertexArrays(1, &vao);
+
+    cl::ImageGL sharedTex(
+        env.context,
+        CL_MEM_WRITE_ONLY,
+        GL_TEXTURE_2D,
+        0,
+        tex
+    );
 
     cl::Program program;
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
@@ -85,17 +93,32 @@ int main() {
 
     cl::Buffer A(env.context, CL_MEM_READ_WRITE | CL_MEM_COPY_HOST_PTR, size, grid.data());
     cl::Buffer B(env.context, CL_MEM_READ_WRITE, size);
-    cl::KernelFunctor<cl::Buffer, cl::Buffer, cl::LocalSpaceArg, const int, const int> kernel(program, "game_of_life_update");
+    cl::KernelFunctor<cl::Buffer, cl::Buffer, cl::LocalSpaceArg, const int, const int> update(program, "game_of_life_update");
 
-    std::vector<unsigned char> frame(W * H);
+    cl::KernelFunctor<cl::Buffer, cl::ImageGL, int, int> render(program, "render_texture");
+
+    std::vector<cl::Memory> glObjects = { sharedTex };
 
     while (!glfwWindowShouldClose(win)) {
-        kernel(cl::EnqueueArgs(env.queue,cl::NullRange, global, local),A, B, cl::Local(scratchSize), W, H);
-        env.queue.enqueueReadBuffer(B, CL_TRUE, 0, size, frame.data());
+
+        glFinish();
+        env.queue.enqueueAcquireGLObjects(&glObjects);
+
+        update(cl::EnqueueArgs(env.queue,cl::NullRange, global, local),A, B, cl::Local(scratchSize), W, H);
+        render(cl::EnqueueArgs(env.queue, cl::NullRange, global), B, sharedTex, W, H);
+
+        env.queue.enqueueReleaseGLObjects(&glObjects);
+        env.queue.finish();
+
         std::swap(A, B);
+
         glClear(GL_COLOR_BUFFER_BIT);
-        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, W, H, GL_RED, GL_UNSIGNED_BYTE, frame.data());
+
         glUseProgram(prog);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, tex);
+        glUniform1i(glGetUniformLocation(prog, "tex"), 0);
+
         glBindVertexArray(vao);
         glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
