@@ -18,19 +18,19 @@ A high-performance implementation of **Conway's Game of Life** utilizing **OpenC
 │  GLFW window + OpenGL context → bootstrap shared OpenCL env │
 └───────────────────────┬─────────────────────────────────────┘
                         │
-         ┌──────────────▼──────────────┐
-         │       OpenCL (GPU)          │
-         │                             │
-         │  Buffer A ──► update ──► Buffer B   (ping-pong)
-         │                             │
-         │  Buffer B ──► render ──────►│
-         │                        cl::ImageGL   (shared VRAM)
-         └──────────────────────────┬──┘
+         ┌──────────────▼───────────────────────────────────────────┐
+         │       OpenCL (GPU)                                       │
+         │                                                          │
+         │  Buffer A ──► update ──► Buffer B   (ping-pong)          |
+         │                                                          │
+         │  Buffer B ──► render ──────► cl::ImageGL   (shared VRAM) |
+         │                                                          |
+         └──────────────────────────┬───────────────────────────────┘
                                     │ 
-         ┌──────────────────────────▼──┐
-         │       OpenGL (GPU)          │
-         │  GL Texture → quad shader → display
-         └─────────────────────────────┘
+         ┌──────────────────────────▼───────────┐
+         │       OpenGL (GPU)                   │
+         │  GL Texture → quad shader → display  |
+         └──────────────────────────────────────┘
 ```
 
 
