@@ -26,3 +26,23 @@ target_link_libraries(CellularAutomataMain PRIVATE
   glad::glad
   OpenGL::GL
 )
+
+target_compile_definitions(CellularAutomataMain PRIVATE
+  PROJECT_ROOT="${CMAKE_SOURCE_DIR}"
+)
+
+add_executable(CellularAutomataBenchmark
+  src/benchmark.cpp
+)
+
+target_link_libraries(CellularAutomataBenchmark PRIVATE
+  OpenCL::OpenCL
+)
+
+target_include_directories(CellularAutomataBenchmark PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_compile_definitions(CellularAutomataBenchmark PRIVATE
+  PROJECT_ROOT="${CMAKE_SOURCE_DIR}"
+)

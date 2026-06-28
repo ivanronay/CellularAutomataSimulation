@@ -2,8 +2,7 @@
 
 #define GLFW_EXPOSE_NATIVE_WIN32
 #define GLFW_EXPOSE_NATIVE_WGL
-#include <fstream>
-#include <CL/opencl.hpp>
+#include "clutils.hpp"
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <GLFW/glfw3native.h>
@@ -55,12 +54,6 @@ OpenCLEnv initOpenCLShared() {
     return env;
 }
 
-inline std::string loadKernelSource(const std::string& path) {
-    std::ifstream file(path);
-    if (!file.is_open())
-        throw std::runtime_error("Cannot open kernel file: " + path);
-    return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
-}
 
 void buildProgram(cl::Program& program, const std::string& source, const OpenCLEnv& env) {
     program = cl::Program(env.context, source);
@@ -72,13 +65,6 @@ void buildProgram(cl::Program& program, const std::string& source, const OpenCLE
     }
 }
 
-std::vector<unsigned char> randomGrid(int w, int h) {
-    std::vector<unsigned char> g(w * h, 0);
-    std::mt19937 rng(1337);
-    std::bernoulli_distribution d(0.2);
-    for (auto& c : g) c = d(rng) ? 255 : 0;
-    return g;
-}
 
 std::vector<unsigned char> verticalStripesGrid(int w, int h, int val) {
     std::vector<unsigned char> g(w * h, 0);
