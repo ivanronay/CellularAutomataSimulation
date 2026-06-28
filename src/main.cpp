@@ -3,15 +3,8 @@
 #include <random>
 #include <thread>
 #include <chrono>
-#include "clglutils.hpp"
-
-std::vector<unsigned char> randomGrid(int w, int h) {
-    std::vector<unsigned char> g(w * h, 0);
-    std::mt19937 rng(1337);
-    std::bernoulli_distribution d(0.2);
-    for (auto& c : g) c = d(rng) ? 255 : 0;
-    return g;
-}
+#include "../include/clglutils.hpp"
+#include "../include/clutils.hpp"
 
 std::vector<unsigned char> verticalStripesGrid(int w, int h, int val) {
     std::vector<unsigned char> g(w * h, 0);
@@ -80,9 +73,9 @@ int main() {
     buildProgram(program, loadKernelSource("../kernels/main.cl"), env);
 
     //auto grid = checkersGrid(W, H, 5);
-    //auto grid = randomGrid(W, H);
+    auto grid = randomGrid(W, H);
     //auto grid = checkersGrid(W, H, 11);
-    auto grid = verticalStripesGrid(W, H,11);
+    //auto grid = verticalStripesGrid(W, H,11);
 
 	size_t localSizeX = 32, localSizeY = 32;
 	size_t globalSizeX = ((W + localSizeX - 1) / localSizeX) * localSizeX;
@@ -125,7 +118,7 @@ int main() {
         glfwSwapBuffers(win);
         glfwPollEvents();
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
 
     glfwTerminate();
