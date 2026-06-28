@@ -147,3 +147,14 @@ Each configuration is preceded by one warmup pass and then averaged over 10 iter
 Results are saved to `scripts/benchmark_results.csv` with the following columns: `Width`, `Height`, `WG_Size`, `Update_ms`, `Render_ms`, `ReadBuffer_ms`, `Total_Interop_ms`, `Total_NonInterop_ms`.
 
 Running `scripts/plot_results.py` produces three charts in `docs/plots/`: a scaling comparison (interop vs non-interop), a work-group size comparison, and a time breakdown per frame.
+
+### Benchmark Plots
+
+![Scaling Comparison](scripts/docs/plots/scaling_comparison.png)
+*Scaling Comparison (Interop vs Non-Interop): This graph illustrates how the execution time scales with the grid size, comparing the memory copy (Non-Interop) approach against the zero-copy (Interop) approach.*
+
+![Work-group Size Comparison](scripts/docs/plots/wg_comparison.png)
+*Work-group Size Comparison: This plot demonstrates the impact of different work-group sizes (8x8, 16x16, 32x32) on performance and execution time.*
+
+![Time Breakdown](scripts/docs/plots/time_breakdown.png)
+*Time Breakdown per Frame: This chart provides a detailed breakdown of the kernel execution time components (update and render) across various grid resolutions.*
