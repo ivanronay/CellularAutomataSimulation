@@ -5,6 +5,7 @@
 
 # extras
 build/
+scripts/
 
 # User-specific files
 *.rsuser
