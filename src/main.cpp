@@ -57,7 +57,7 @@ int main() {
     //auto grid = checkersGrid(W, H, 11);
     //auto grid = verticalStripesGrid(W, H,11);
 
-	size_t localSizeX = 32, localSizeY = 32;
+	size_t localSizeX = 16, localSizeY = 16;
 	size_t globalSizeX = ((W + localSizeX - 1) / localSizeX) * localSizeX;
 	size_t globalSizeY = ((H + localSizeY - 1) / localSizeY) * localSizeY;
 	size_t scratchSize = (localSizeX + 2) * (localSizeY + 2) * sizeof(unsigned char);

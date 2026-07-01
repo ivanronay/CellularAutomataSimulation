@@ -32,6 +32,7 @@ target_compile_definitions(CellularAutomataMain PRIVATE
 )
 
 add_executable(CellularAutomataBenchmark
+  include/clutils.hpp
   src/benchmark.cpp
 )
 

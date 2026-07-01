@@ -2,7 +2,7 @@
 #include <CL/opencl.hpp>
 #include <iostream>
 #include <fstream>
-#include "../include/clutils.hpp"
+#include "clutils.hpp"
 
 inline double getMs(const cl::Event& e) {
     return (e.getProfilingInfo<CL_PROFILING_COMMAND_END>() - e.getProfilingInfo<CL_PROFILING_COMMAND_START>()) / 1e6;
