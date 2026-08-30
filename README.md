@@ -1,6 +1,9 @@
 # GPU-Accelerated Cellular Automata Simulation
 
-A high-performance implementation of **Conway's Game of Life** utilizing **OpenCL** for massively parallel GPU computation and **OpenGL** for real-time rendering via the `cl_khr_gl_sharing` interoperability extension.
+A high-performance implementation of [Conway's Game of Life](https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life) utilizing **OpenCL** for massively parallel GPU computation and **OpenGL** for real-time rendering via the `cl_khr_gl_sharing` interoperability extension.
+
+<img width="960" height="494" alt="CA1" src="https://github.com/user-attachments/assets/1b834ff7-0306-40ef-a35f-514e17dd7d3d" />
+
 
 ## Features
 
